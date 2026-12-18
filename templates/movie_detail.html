@@ -1,0 +1,313 @@
+{% extends "base.html" %}
+{% block title %}{{ movie.title }} — {{ selected_city }} Showtimes | MOVIE HOST{% endblock %}
+
+{% block extra_head %}
+<style>
+  .trailer-section {
+    background: #090d16;
+    padding: 24px 20px 28px;
+  }
+  .trailer-inner { max-width: 1240px; margin: 0 auto; }
+  .trailer-heading { color: #fff; margin: 0 0 12px; font-size: 1.05rem; }
+  .trailer-frame {
+    position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 620px;
+    overflow: hidden; border-radius: 14px; background: #161b29;
+    box-shadow: 0 18px 50px rgba(0,0,0,.38);
+  }
+  .trailer-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .trailer-placeholder {
+    min-height: 180px; display: grid; place-items: center; text-align: center;
+    color: #cbd5e1; border: 1px dashed #475569; border-radius: 14px; padding: 24px;
+  }
+  .movie-hero {
+    background: linear-gradient(135deg, #161b29 0%, #2b1d38 65%, #4c172a 100%);
+    color: #fff;
+    padding: 28px 20px;
+  }
+  .movie-hero-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .mini-poster {
+    width: 170px;
+    height: 225px;
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+    flex-shrink: 0;
+  }
+  .theme-amber { background: linear-gradient(145deg, #78350f, #d97706 70%, #1e1b4b); }
+  .theme-crimson { background: linear-gradient(145deg, #7f1d1d, #dc2626 65%, #111827); }
+  .theme-ocean { background: linear-gradient(145deg, #0f172a, #0284c7 75%, #064e3b); }
+  .theme-ember { background: linear-gradient(145deg, #9a3412, #f84464 70%, #1f2937); }
+  .theme-teal { background: linear-gradient(145deg, #134e4a, #0d9488 70%, #1e293b); }
+  .theme-violet { background: linear-gradient(145deg, #3b0764, #7c3aed 70%, #0f172a); }
+  .theme-indigo { background: linear-gradient(145deg, #090d16, #3730a3 65%, #1e293b); }
+  .theme-gold { background: linear-gradient(145deg, #451a03, #b45309 65%, #27272a); }
+
+  .hero-info { flex: 1; min-width: 260px; }
+  .hero-info h1 { margin: 0 0 8px; font-size: 2rem; }
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .h-badge {
+    background: rgba(255, 255, 255, 0.14);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .hero-synopsis { color: #cbd5e1; max-width: 720px; margin: 0 0 10px; }
+  .hero-cast { color: #94a3b8; font-size: 0.88rem; }
+
+  /* Date & Filter Strip */
+  .schedule-bar {
+    background: #090d16;
+    border-bottom: 1px solid #292b43;
+    padding: 14px 20px;
+  }
+  .schedule-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .date-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .date-tab {
+     padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid #292b43;
+    font-weight: 700;
+    font-size: 0.86rem;
+    background: #111827;
+    color: #ffffff;
+    text-decoration: none;
+  }
+  .date-tab.active {
+    background: var(--bms-red);
+    color: #fff;
+    border-color: var(--bms-red);
+  }
+  .mini-filters select {
+    background: #111827;
+    color: #ffffff;
+    border: 1px solid #292b43;
+}
+
+.mini-filters select option {
+    background: #111827;
+    color: #ffffff;
+}
+  .mini-filters select {
+    padding: 7px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--bms-border);
+    font-size: 0.86rem;
+  }
+
+  /* Theater Showtime Cards */
+  .theater-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .theater-row {
+    padding: 18px 20px;
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    gap: 20px;
+    align-items: center;
+  }
+  .theater-title { font-size: 1.05rem; font-weight: 700; margin: 0 0 4px; }
+  .theater-meta { font-size: 0.84rem; color: var(--bms-muted); }
+  .showtime-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .showtime-btn {
+    min-width: 138px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    text-align: center;
+    transition: all 0.15s;
+    display: inline-block;
+  }
+  .showtime-btn strong {
+    display: block;
+    font-size: 0.96rem;
+    color: #0f172a;
+  }
+  .showtime-btn small {
+    display: block;
+    font-size: 0.74rem;
+    margin-top: 2px;
+    font-weight: 600;
+  }
+  .showtime-btn.available { border-color: #22c55e; }
+  .showtime-btn.available small { color: #16a34a; }
+  .showtime-btn.fast-filling { border-color: #f59e0b; }
+  .showtime-btn.fast-filling small { color: #d97706; }
+  .showtime-btn.almost-full { border-color: #f97316; }
+  .showtime-btn.almost-full small { color: #ea580c; }
+  .showtime-btn.sold-out {
+    border-color: #cbd5e1;
+    background: #f1f5f9;
+    pointer-events: none;
+    opacity: 0.65;
+  }
+  .showtime-btn:not(.sold-out):hover {
+    background: #f0fdf4;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.16);
+  }
+  .legend-row {
+    display: flex;
+    gap: 16px;
+    font-size: 0.82rem;
+    color: var(--bms-muted);
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+
+  @media (max-width: 780px) {
+    .theater-row { grid-template-columns: 1fr; gap: 12px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="trailer-section" aria-label="Movie trailer">
+  <div class="trailer-inner">
+    <h2 class="trailer-heading">{{ movie.title }} — Official Trailer</h2>
+    {% if movie.trailer_embed_url %}
+      <div class="trailer-frame">
+        <iframe src="{{ movie.trailer_embed_url }}" title="{{ movie.title }} trailer"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+      <p style="color:#94a3b8;font-size:.8rem;margin:9px 2px 0;">Trailer starts muted automatically. Use the YouTube player controls to turn on sound.</p>
+    {% else %}
+      <div class="trailer-placeholder"><div><strong>Trailer coming soon</strong><br><span style="font-size:.88rem;">An admin can add this movie's YouTube trailer link from the admin dashboard.</span></div></div>
+    {% endif %}
+  </div>
+</section>
+<section class="movie-hero">
+  <div class="movie-hero-inner">
+    {% if movie.poster_image %}
+    <div class="mini-poster" style="background-image:url('{{ url_for('static', filename=movie.poster_image) }}');background-size:cover;background-position:center;"></div>
+    {% else %}
+    <div class="mini-poster theme-{{ movie.poster_theme|default('crimson') }}">
+      <span class="h-badge" style="align-self:flex-start;">&#9733; {{ movie.rating }}</span>
+      <strong style="font-size:1.05rem;">{{ movie.title }}</strong>
+    </div>
+    {% endif %}
+    <div class="hero-info">
+      <h1>{{ movie.title }}</h1>
+      <div class="hero-badges">
+        <span class="h-badge">{{ movie.certificate }}</span>
+        <span class="h-badge">{{ movie.language }}</span>
+        <span class="h-badge">{{ movie.genre }}</span>
+        <span class="h-badge">{{ movie.duration_mins }} mins</span>
+        {% for fmt in movie.formats %}
+          <span class="h-badge">{{ fmt }}</span>
+        {% endfor %}
+      </div>
+      <p class="hero-synopsis">{{ movie.synopsis }}</p>
+      <div class="hero-cast"><strong>Cast:</strong> {{ movie.cast }}</div>
+    </div>
+  </div>
+</section>
+
+<section class="schedule-bar">
+  <div class="schedule-inner">
+    <div class="date-tabs" aria-label="Select show date">
+      {% for d in available_dates %}
+        <a
+          href="{{ url_for('movie_detail', movie_id=movie.movie_id, date=d, locality=selected_locality, format=selected_format) }}"
+          class="date-tab {% if d == selected_date %}active{% endif %}"
+        >
+          {% if d == today_str %}Today ({{ d }}){% else %}{{ d }}{% endif %}
+        </a>
+      {% endfor %}
+    </div>
+
+    <form method="get" action="{{ url_for('movie_detail', movie_id=movie.movie_id) }}" class="mini-filters">
+      <input type="hidden" name="date" value="{{ selected_date }}">
+      <select name="locality" aria-label="Filter by {{ selected_city }} area">
+        <option value="">All {{ selected_city }} Areas</option>
+        {% for loc in hyderabad_localities %}
+          <option value="{{ loc }}" {% if selected_locality == loc %}selected{% endif %}>{{ loc }}</option>
+        {% endfor %}
+      </select>
+      <select name="format" aria-label="Filter by format">
+        <option value="">All Formats</option>
+        {% for fmt in movie.formats %}
+          <option value="{{ fmt }}" {% if selected_format == fmt %}selected{% endif %}>{{ fmt }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    </form>
+  </div>
+</section>
+
+<div class="container">
+  <div class="legend-row">
+    <span><span class="dot" style="background:#22c55e;"></span>Available</span>
+    <span><span class="dot" style="background:#f59e0b;"></span>Fast Filling</span>
+    <span><span class="dot" style="background:#f97316;"></span>Almost Full</span>
+    <span><span class="dot" style="background:#94a3b8;"></span>Sold Out</span>
+  </div>
+
+  {% if theater_groups %}
+    <div class="theater-list">
+      {% for group in theater_groups %}
+        <div class="card theater-row">
+          <div>
+            <h2 class="theater-title">{{ group.theater_name }}</h2>
+            <div class="theater-meta">
+              {{ group.locality }}, {{ selected_city }} &bull; M-Ticket &bull; 3D Seat Map
+            </div>
+          </div>
+          <div class="showtime-pills">
+            {% for show in group.shows %}
+              <a
+                href="{{ url_for('seat_selection', show_id=show.show_id) }}"
+                class="showtime-btn {{ show.status_badge }}"
+                title="Select 3D seats for {{ show.show_time }}"
+              >
+                <strong>{{ show.show_time }}</strong>
+                <small>{{ show.show_format }} &bull; {{ show.status_label }}</small>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card" style="padding:28px;text-align:center;">
+      <h3 style="margin-top:0;">No shows match this date or filter</h3>
+      <p style="color:var(--bms-muted);">Try selecting another date or clearing the locality filter.</p>
+      <a href="{{ url_for('movie_detail', movie_id=movie.movie_id) }}" class="btn btn-primary btn-sm">
+        Show All Showtimes
+      </a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}My Bookings — MOVIE HOST Hyderabad{% endblock %}
+
+{% block extra_head %}
+<style>
+  .bookings-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .sns-card {
+    padding: 16px 20px;
+    margin-bottom: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    background: #eff6ff;
+    border-color: #bfdbfe;
+  }
+  .booking-list { display: flex; flex-direction: column; gap: 14px; }
+  .booking-item {
+    padding: 18px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .status-pill {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .status-confirmed { background: #dcfce7; color: #166534; }
+  .status-cancelled { background: #fee2e2; color: #991b1b; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="bookings-header">
+    <div>
+      <h1 style="margin:0;">My Bookings</h1>
+      <div style="color:var(--bms-muted);font-size:0.9rem;">
+        Signed in as {{ current_user.name }} ({{ current_user.email }})
+      </div>
+    </div>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Browse Theatres</a>
+  </div>
+
+  {% if aws_error %}
+    <div class="alert alert-danger" style="margin-bottom:18px;">{{ aws_error }}</div>
+  {% endif %}
+
+  <div class="card sns-card">
+    <div>
+      <strong>Amazon SNS Email Notifications:</strong>
+      <code>{{ sns_subscription_status }}</code>
+      <div style="font-size:0.84rem;color:#334155;margin-top:3px;">
+        Filtered by your account ID. Remember to click <em>Confirm subscription</em> in the AWS email.
+      </div>
+    </div>
+    {% if sns_configured %}
+      <form action="{{ url_for('sns_subscribe') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-primary btn-sm">
+          {% if sns_subscription_status == 'NOT_SUBSCRIBED' %}
+            Subscribe Email Alerts
+          {% else %}
+            Re-send SNS Subscription Request
+          {% endif %}
+        </button>
+      </form>
+    {% endif %}
+  </div>
+
+  {% if bookings %}
+    <div class="booking-list">
+      {% for b in bookings %}
+        <div class="card booking-item">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:5px;">
+              <strong style="font-size:1.08rem;">{{ b.movie_title }}</strong>
+              <span class="status-pill {% if b.status == 'CONFIRMED' %}status-confirmed{% else %}status-cancelled{% endif %}">
+                {{ b.status }}
+              </span>
+            </div>
+            <div style="font-size:0.88rem;color:var(--bms-muted);">
+              {{ b.theater_name }} ({{ b.locality }}) &bull; {{ b.show_date }} at {{ b.show_time }}
+            </div>
+            <div style="font-size:0.88rem;margin-top:4px;">
+              <strong>Seats:</strong> {{ b.seats|join(', ') }} &bull;
+              <strong>Total:</strong> &#8377;{{ b.total_amount_inr }} &bull;
+              <strong>SNS:</strong> <code>{{ b.sns_status }}</code>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <a href="{{ url_for('booking_confirmation', booking_id=b.booking_id) }}" class="btn btn-secondary btn-sm">
+              View M-Ticket
+            </a>
+            {% if b.status == 'CONFIRMED' %}
+              <form
+                action="{{ url_for('cancel_booking', booking_id=b.booking_id) }}"
+                method="post"
+                onsubmit="return confirm('Cancel booking {{ b.booking_id }} and release seats {{ b.seats|join(', ') }}?');"
+              >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger-outline btn-sm">Cancel Booking</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card" style="padding:36px;text-align:center;">
+      <h2 style="margin-top:0;">No bookings yet</h2>
+      <p style="color:var(--bms-muted);">Pick a movie in your selected city and try the seat selector!</p>
+      <a href="{{ url_for('index') }}" class="btn btn-primary">Browse Theatres</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "MovieMagicDynamoDBRuntime",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:Query",
+        "dynamodb:Scan",
+        "dynamodb:TransactWriteItems",
+        "dynamodb:DescribeTable"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:ap-south-1:ACCOUNT_ID:table/MovieMagic_Users",
+        "arn:aws:dynamodb:ap-south-1:ACCOUNT_ID:table/MovieMagic_Movies",
+        "arn:aws:dynamodb:ap-south-1:ACCOUNT_ID:table/MovieMagic_Shows",
+        "arn:aws:dynamodb:ap-south-1:ACCOUNT_ID:table/MovieMagic_Bookings"
+      ]
+    },
+    {
+      "Sid": "MovieMagicBookingNotifications",
+      "Effect": "Allow",
+      "Action": ["sns:Publish", "sns:Subscribe"],
+      "Resource": "arn:aws:sns:ap-south-1:ACCOUNT_ID:MovieMagic-Booking-Confirmations"
+    }
+  ]
+}

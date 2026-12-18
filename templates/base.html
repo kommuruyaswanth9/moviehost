@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}MOVIE HOST — Book Movie Tickets Online{% endblock %}</title>
+  <style>
+    :root {
+      --bms-dark: #0d0d1a;
+      --bms-darker: #090914;
+      --bms-subnav: #111124;
+      --bms-red: #f84464;
+      --bms-red-hover: #dc3150;
+      --bms-green: #2dc492;
+      --bms-amber: #f59e0b;
+      --bms-bg: #0b0b18;
+      --bms-card: #111225;
+      --bms-text: #f4f5fb;
+      --bms-muted: #a6a9bd;
+      --bms-border: #292b43;
+      --radius: 10px;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 12% 8%, rgba(92, 42, 120, .22), transparent 38%),
+        radial-gradient(ellipse at 88% 88%, rgba(26, 66, 112, .24), transparent 42%),
+        #090914;
+      color: #f4f5fb;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    /* Consistent dark cinema UI for all signed-in pages. */
+    h1, h2, h3, h4, h5, h6,
+    .section-head h2, .movie-title-link, .theater-title {
+      color: #f4f5fb !important;
+    }
+    .card {
+      background: #111225;
+      border-color: #292b43;
+      color: #f4f5fb;
+      box-shadow: 0 14px 38px rgba(0, 0, 0, .24);
+    }
+    input, select, textarea {
+      background-color: #15172b;
+      color: #f4f5fb;
+      border-color: #343650;
+    }
+    input::placeholder, textarea::placeholder { color: #858aa3; }
+    table th { background: #191b31; color: #dce0f0; }
+    table td { color: #dce0f0; }
+    .schedule-bar { background: #101124; border-color: #292b43; }
+    .date-tab, .showtime-btn { background: #17192e; color: #f4f5fb; border-color: #343650; }
+    .showtime-btn strong { color: #f4f5fb; }
+    .showtime-btn:not(.sold-out):hover { background: #24203b; }
+    .filter-group select, .filter-group input,
+    .pill-link, .location-switcher {
+      background: #15172b;
+      color: #f4f5fb;
+      border-color: #343650;
+    }
+    .movie-row { border-color: #292b43; }
+    .alert { background: #17192e; color: #eef0fa; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Top Header (BookMyShow Inspired) */
+    .topbar {
+      background: var(--bms-dark);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.22);
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.28rem;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      object-fit: contain;
+      display: block;
+      border-radius: 8px;
+      flex: 0 0 auto;
+    }
+    .brand-badge {
+      background: var(--bms-red);
+      color: #fff;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+    .city-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .city-switcher { display:inline-flex; align-items:center; gap:7px; padding:6px 10px; border:1px solid rgba(255,255,255,.18); border-radius:999px; background:rgba(255,255,255,.08); color:#fff; }
+    .city-switcher select { border:0; outline:0; color:#fff; background:transparent; font-weight:700; cursor:pointer; max-width:125px; }
+    .city-switcher option { color:#111827; background:#fff; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    .city-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--bms-green);
+      display: inline-block;
+    }
+    .nav-search {
+      flex: 1;
+      min-width: 220px;
+      display: flex;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .nav-search input {
+      flex: 1;
+      border: none;
+      padding: 9px 14px;
+      font-size: 0.92rem;
+      color: var(--bms-text);
+      outline: none;
+    }
+    .nav-search button {
+      background: var(--bms-red);
+      color: #fff;
+      border: none;
+      padding: 0 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-search button:hover { background: var(--bms-red-hover); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+      flex-wrap: wrap;
+    }
+    .nav-link {
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 7px 11px;
+      border-radius: 6px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-link:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--bms-red);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--bms-red-hover); }
+    .btn-outline-light {
+      border-color: rgba(255, 255, 255, 0.3);
+      color: #fff;
+      background: transparent;
+    }
+    .btn-outline-light:hover { background: rgba(255, 255, 255, 0.12); }
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--bms-text);
+    }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-success {
+      background: var(--bms-green);
+      color: #06281e;
+    }
+    .btn-danger-outline {
+      border-color: #ef4444;
+      color: #dc2626;
+      background: #fff;
+    }
+    .btn-danger-outline:hover { background: #fef2f2; }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+
+    /* Sub-navigation Strip */
+    .subnav {
+      background: var(--bms-subnav);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      font-size: 0.83rem;
+    }
+    .subnav-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 8px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .subnav-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .subnav-links a:hover { color: #fff; }
+
+    /* Main Container & Alerts */
+    main { flex: 1; }
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+    .flash-stack {
+      max-width: 1240px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      border-left: 4px solid;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    .alert-success { border-color: #16a34a; background: #f0fdf4; color: #166534; }
+    .alert-danger { border-color: #dc2626; background: #fef2f2; color: #991b1b; }
+    .alert-warning { border-color: #d97706; background: #fffbeb; color: #92400e; }
+    .alert-info { border-color: #2563eb; background: #eff6ff; color: #1e40af; }
+
+    .card {
+      background: var(--bms-card);
+      border: 1px solid var(--bms-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    footer {
+      background: var(--bms-darker);
+      color: #94a3b8;
+      font-size: 0.85rem;
+      padding: 26px 20px;
+      margin-top: auto;
+    }
+    .footer-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .aws-chip {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      margin-right: 6px;
+    }
+
+    @media (max-width: 720px) {
+      .topbar-inner { padding: 10px 14px; }
+      .nav-search { order: 3; width: 100%; flex-basis: 100%; }
+      .container { padding: 16px 14px 36px; }
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <img src="{{ url_for('static', filename='images/movie-host-logo.webp') }}" alt="Movie Host logo" class="brand-logo">
+        <span>MOVIE HOST</span>
+      </a>
+
+      <nav class="nav-actions" aria-label="Main navigation">
+        <a href="{{ url_for('theatre_directory') }}" class="nav-link">Theatres</a>
+        {% if current_user %}
+          <a href="{{ url_for('my_bookings') }}" class="nav-link">My Bookings</a>
+          {% if current_user.role == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}" class="nav-link">Admin</a>
+          {% endif %}
+          <span class="nav-link" style="color:#fff;font-weight:600;">Hi, {{ current_user.name.split()[0] }}</span>
+          <form action="{{ url_for('logout') }}" method="post" style="display:inline;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline-light btn-sm">Log Out</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-sm">Sign In</a>
+          <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Register</a>
+        {% endif %}
+      </nav>
+    </div>
+
+
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-stack" aria-live="polite">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <strong>MOVIE HOST</strong> &mdash; Cinema Ticket Booking
+      </div>
+      <div>
+        <span class="aws-chip">EC2 + Gunicorn + Nginx</span>
+        <span class="aws-chip">SQLite Database</span>
+        <span class="aws-chip">Amazon SNS</span>
+        <span class="aws-chip">IAM Role Auth</span>
+      </div>
+    </div>
+  </footer>
+
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Theatres — MOVIE HOST{% endblock %}
+{% block extra_head %}
+<style>
+.theatre-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:20px}
+.theatre-card{overflow:hidden;padding:0}
+.theatre-photo{width:100%;height:205px;object-fit:cover;display:block;background:linear-gradient(135deg,#20283a,#67223e)}
+.theatre-body{padding:18px}
+.movie-row{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:13px 0;border-top:1px solid var(--bms-border)}
+.movie-poster{width:76px;height:108px;object-fit:cover;border-radius:7px;background:#1f2533;display:block;transition:transform .18s,box-shadow .18s}
+.movie-poster-link{display:block;border-radius:7px;line-height:0;align-self:start}
+.movie-poster-link:hover .movie-poster,.movie-poster-link:focus-visible .movie-poster{transform:scale(1.04);box-shadow:0 5px 18px rgba(0,0,0,.35)}
+.movie-title-link{color:inherit;text-decoration:none}
+.movie-title-link:hover{text-decoration:underline;color:var(--bms-red)}
+@media(max-width:480px){.theatre-grid{grid-template-columns:1fr}}
+.location-switcher{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 22px;padding:16px 18px;border:1px solid var(--bms-border);border-radius:14px;background:var(--bms-card,rgba(255,255,255,.035))}
+.location-switcher label{font-weight:700}
+.location-switcher select{min-width:210px;max-width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--bms-border);background:var(--bms-bg,#111827);color:inherit}
+.location-count{color:var(--bms-muted);font-size:.9rem;margin-left:auto}
+</style>
+{% endblock %}
+{% block content %}
+<div class="container">
+  <div style="margin-bottom:10px"><h1 style="margin:0 0 6px">Theatre Mode</h1><p style="margin:0;color:var(--bms-muted)">Choose your city and genre, then explore cinemas, movie posters and available showtimes.</p></div>
+  <form class="location-switcher" method="get" action="{{ url_for('theatre_directory') }}">
+    <label for="theatre-city">Change Location</label>
+    <select id="theatre-city" name="city" onchange="this.form.submit()" aria-label="Choose theatre city">
+      {% for city in supported_cities %}<option value="{{ city }}" {% if city == selected_city %}selected{% endif %}>{{ city }}</option>{% endfor %}
+    </select>
+    <noscript><button class="btn btn-primary btn-sm" type="submit">Apply</button></noscript>
+    <label for="theatre-genre">Genre</label>
+    <select id="theatre-genre" name="genre" onchange="this.form.submit()" aria-label="Filter movies by genre">
+      <option value="All Genres" {% if selected_genre == 'All Genres' %}selected{% endif %}>All Genres</option>
+      {% for genre in all_genres %}<option value="{{ genre }}" {% if selected_genre == genre %}selected{% endif %}>{{ genre }}</option>{% endfor %}
+    </select>
+    <span class="location-count">{{ theatres|length }} theatre{{ '' if theatres|length == 1 else 's' }} in {{ selected_city }}</span>
+  </form>
+  <div class="theatre-grid">
+  {% for th in theatres %}
+    <section class="card theatre-card">
+      {% if th.image_path %}
+        <img class="theatre-photo" src="{{ url_for('static', filename=th.image_path) }}" alt="{{ th.theater_name }} theatre" loading="lazy" onerror="this.style.display='none'">
+      {% else %}<div class="theatre-photo" aria-label="Theatre photo unavailable"></div>{% endif %}
+      <div class="theatre-body">
+        <h2 style="margin:0 0 4px;font-size:1.2rem">{{ th.theater_name }}</h2>
+        <p style="margin:0;color:var(--bms-muted);font-size:.9rem">{{ th.locality }}, {{ th.city }} · {{ th.address }}</p>
+        <h3 style="margin:18px 0 8px">Movies & showtimes</h3>
+        {% for movie in th.movies %}
+          <div class="movie-row">
+            <a class="movie-poster-link" href="{{ url_for('movie_detail', movie_id=movie.movie_id) }}" aria-label="View {{ movie.title }} trailer and booking times">
+              {% if movie.poster_image and movie.poster_exists %}<img class="movie-poster" src="{{ url_for('static', filename=movie.poster_image) }}" alt="{{ movie.title }} poster" loading="lazy">{% else %}<div class="movie-poster" aria-hidden="true"></div>{% endif %}
+            </a>
+            <div>
+              <strong><a class="movie-title-link" href="{{ url_for('movie_detail', movie_id=movie.movie_id) }}">{{ movie.title }}</a></strong>
+              <div style="color:var(--bms-muted);font-size:.85rem">{{ movie.language }} · {{ movie.duration_mins|default('') }} min</div>
+              <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px">
+                <a class="btn btn-primary btn-sm" href="{{ url_for('movie_detail', movie_id=movie.movie_id) }}">▶ Trailer &amp; Book Tickets</a>
+              </div>
+              {% if movie.shows %}
+                <div style="color:var(--bms-muted);font-size:.8rem;margin-top:7px">{{ movie.shows|length }} upcoming showtime{{ '' if movie.shows|length == 1 else 's' }} · Select a time on the next page</div>
+              {% else %}
+                <div style="color:var(--bms-muted);font-size:.8rem;margin-top:7px">Showtimes not scheduled yet.</div>
+              {% endif %}
+            </div>
+          </div>
+        {% else %}<p style="color:var(--bms-muted)">No movies assigned yet.</p>{% endfor %}
+      </div>
+    </section>
+  {% else %}<div class="card" style="padding:24px">No theatres are currently listed in {{ selected_city }}. Choose another city using Change Location.</div>{% endfor %}
+  </div>
+</div>
+{% endblock %}

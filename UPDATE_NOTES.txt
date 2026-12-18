@@ -1,0 +1,14 @@
+MOVIE HOST update notes
+
+Changes in this update:
+1. Seat-selection auditorium screen is now rectangular instead of curved.
+2. The right-side simulated screen preview now has a visible CINEMA SCREEN label.
+3. Seat tier pricing rows now force dark, high-contrast text so labels and prices remain readable on light backgrounds.
+4. Theatre catalogue JSON writes are atomic (temporary file + fsync + replace), reducing the risk of a partially written catalogue after an admin change.
+5. SQLite adapter now uses WAL journaling and FULL synchronous mode for stronger local database durability. Existing write operations already commit automatically through SQLite transaction contexts.
+
+Important deployment note:
+For data to survive Render redeploys, attach a persistent disk and set MOVIEMAGIC_DB_PATH to a file on that disk (for example /var/data/moviemagic.db). This preserves SQLite records. The theatre catalogue JSON and uploaded images currently live under the application static directory; they also need a persistent disk strategy if you want uploaded media and catalogue edits to survive redeploys. This ZIP does not claim that an ephemeral Render filesystem is persistent.
+
+Security:
+The original .env file was intentionally excluded from this ZIP. Configure FLASK_SECRET_KEY and other secrets in your local .env file or hosting environment variables. Never upload real secrets to Git or share them in ZIP files.

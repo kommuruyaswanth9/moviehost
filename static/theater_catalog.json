@@ -1,0 +1,177 @@
+[
+  {
+    "theater_id": "TH-AMB-GACH",
+    "theater_name": "AMB Cinemas",
+    "city": "Hyderabad",
+    "locality": "Gachibowli",
+    "address": "Gachibowli, Hyderabad",
+    "amenities": [
+      "Dolby Atmos",
+      "4K Laser",
+      "Recliners"
+    ],
+    "image_path": "uploads/theatres/21ac34222ce54aad8bc2f75d9f554c9d.jpg"
+  },
+  {
+    "theater_id": "TH-PRS-TANK",
+    "theater_name": "Prasads Multiplex",
+    "city": "Hyderabad",
+    "locality": "Khairatabad / Tank Bund",
+    "address": "Necklace Road, Hyderabad",
+    "amenities": [
+      "PCX",
+      "Dolby Atmos",
+      "3D"
+    ],
+    "image_path": "uploads/theatres/dd3c303b37b04775bf302cfe087ae54a.webp"
+  },
+  {
+    "theater_id": "TH-PVR-HITC",
+    "theater_name": "PVR ICON",
+    "city": "Hyderabad",
+    "locality": "Madhapur / Hitech City",
+    "address": "Hitech City, Hyderabad",
+    "amenities": [
+      "4DX",
+      "Dolby Atmos"
+    ],
+    "image_path": "uploads/theatres/theatre-9810576355d44516bf1fd1494d3704c2.png"
+  },
+  {
+    "theater_id": "TH-INX-GVKO",
+    "theater_name": "INOX GVK One Mall",
+    "city": "Hyderabad",
+    "locality": "Banjara Hills",
+    "address": "Banjara Hills, Hyderabad",
+    "amenities": [
+      "Insignia",
+      "Dolby Atmos"
+    ],
+    "image_path": "uploads/theatres/theatre-30b02f62dd4e4317b05841ceb4e7a81c.png"
+  },
+  {
+    "theater_id": "TH-PVR-INOR",
+    "theater_name": "PVR Inorbit Mall",
+    "city": "Hyderabad",
+    "locality": "Madhapur / Hitech City",
+    "address": "Mindspace, Madhapur, Hyderabad",
+    "amenities": [
+      "Premiere",
+      "3D"
+    ],
+    "image_path": "uploads/theatres/0b15bce3ee5f4f499a981ee5de65666e.jpg"
+  },
+  {
+    "theater_id": "TH-SUD-RTCX",
+    "theater_name": "Sudarshan 35mm",
+    "city": "Hyderabad",
+    "locality": "RTC X Roads",
+    "address": "RTC X Roads, Hyderabad",
+    "amenities": [
+      "Dolby Atmos"
+    ],
+    "image_path": "uploads/theatres/40a11bcd2d5640f8aff94bc2e249b187.jpg"
+  },
+  {
+    "theater_id": "TH-PVR-SUJN",
+    "theater_name": "PVR Nexus Hyderabad",
+    "city": "Hyderabad",
+    "locality": "Kukatpally",
+    "address": "Kukatpally, Hyderabad",
+    "amenities": [
+      "Dolby Atmos",
+      "3D"
+    ],
+    "image_path": "uploads/theatres/c75bc7d5e9a24548986fcac52d996e5d.jpg"
+  },
+  {
+    "theater_id": "TH-CIN-ATTP",
+    "theater_name": "Cinepolis Mantra Mall",
+    "city": "Hyderabad",
+    "locality": "Attapur",
+    "address": "Attapur, Hyderabad",
+    "amenities": [
+      "3D",
+      "Dolby 7.1"
+    ],
+    "image_path": "uploads/theatres/15844e0321314d55b45ed2274abac6e0.jpg"
+  },
+  {
+    "theater_id": "TH-PY-RAJ",
+    "theater_name": "PY Cinemas",
+    "city": "Rajampet",
+    "locality": "Old Bus Stand",
+    "address": "Old Bus Stand, Rajampet",
+    "amenities": [
+      "2D"
+    ],
+    "image_path": "uploads/theatres/c2491934e81b4e9985306d3cd75eb684.jpeg"
+  },
+  {
+    "theater_id": "TH-TPT-NVR",
+    "theater_name": "NVR Sandhya",
+    "city": "Tirupati",
+    "locality": "Tata Nagar",
+    "address": "Tata Nagar, Tirupati",
+    "amenities": [
+      "2D"
+    ],
+    "image_path": "uploads/theatres/theatre-4b39e7e9e3244cada663282302c9abb4.png"
+  },
+  {
+    "theater_id": "TH-TPT-CS",
+    "theater_name": "CS Cinemas",
+    "city": "Tirupati",
+    "locality": "RS Gardens",
+    "address": "RS Gardens, Tirupati",
+    "amenities": [
+      "2D"
+    ],
+    "image_path": "uploads/theatres/theatre-7ea3e8fbb1e241bfb295ff621381ff6e.png"
+  },
+  {
+    "theater_id": "TH-BLR-PVRN",
+    "theater_name": "PVR Nexus",
+    "city": "Bengaluru",
+    "locality": "Koramangala",
+    "address": "Koramangala, Bengaluru",
+    "amenities": [
+      "Dolby Atmos",
+      "3D"
+    ],
+    "image_path": "uploads/theatres/theatre-7b22bbde0c09435aa5cdba5b67601ab5.png"
+  },
+  {
+    "theater_id": "TH-MAA-SAT",
+    "theater_name": "PVR Sathyam",
+    "city": "Chennai",
+    "locality": "Royapettah",
+    "address": "Royapettah, Chennai",
+    "amenities": [
+      "Dolby Atmos"
+    ],
+    "image_path": "uploads/theatres/theatre-2df9087f9f40458883362e3efccaa8c2.webp"
+  },
+  {
+    "theater_id": "TH-VJA-PVP",
+    "theater_name": "Cinepolis PVP Square",
+    "city": "Vijayawada",
+    "locality": "Labbipet",
+    "address": "Labbipet, Vijayawada",
+    "amenities": [
+      "3D"
+    ],
+    "image_path": "uploads/theatres/theatre-7c064858b5164dc0b1247500b13ffa6f.jpg"
+  },
+  {
+    "theater_id": "TH-447FC420",
+    "theater_name": "Sri Sai Cinemas",
+    "city": "Rajampet",
+    "locality": "Rajampet",
+    "address": "2/225-l, 2/225-l rajampet",
+    "amenities": [
+      "2D"
+    ],
+    "image_path": "uploads/theatres/1c315f10de954dfc83b928e5e79e8dc5.jpg"
+  }
+]

@@ -1,0 +1,380 @@
+{% extends "base.html" %}
+{% block title %}Create Account — MOVIE HOST{% endblock %}
+
+{% block extra_head %}
+<style>
+
+  /* Login-only cinematic layout. Other pages keep the shared site styling. */
+  body:has(.auth-page) {
+    min-height: 100vh;
+    background: #030303;
+    color: #f7f2e8;
+  }
+  body:has(.auth-page) .topbar,
+  body:has(.auth-page) footer { display: none; }
+  body:has(.auth-page) main { display: flex; flex: 1; min-height: 100vh; }
+  body:has(.auth-page) .flash-stack {
+    position: fixed;
+    z-index: 20;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(620px, calc(100% - 32px));
+    padding: 0;
+  }
+  body:has(.auth-page) .alert { box-shadow: 0 5px 24px #000; }
+
+  .auth-page {
+    --gold: #d8b45a;
+    --gold-light: #ffe7a0;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(650px, 900px) minmax(0, 1fr);
+    align-items: center;
+    width: calc(100% - 48px);
+    min-height: calc(100vh - 48px);
+    margin: 24px;
+    padding: clamp(18px, 3vw, 42px);
+    overflow: hidden;
+    border: 9px solid transparent;
+    border-radius: 5px;
+    background:
+      linear-gradient(#050505, #050505) padding-box,
+      linear-gradient(135deg, #6e501b 0%, #f4d77d 18%, #98712b 38%, #f8e5a5 53%, #77551c 75%, #d9b65d 100%) border-box;
+    box-shadow: 0 0 12px rgba(218, 177, 81, .85), 0 0 32px rgba(218, 177, 81, .48), inset 0 0 26px rgba(218, 177, 81, .09);
+  }
+  .auth-page::before,
+  .auth-page::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: 50%;
+    filter: blur(32px);
+  }
+  .auth-page::before {
+    width: 48%; height: 38%; left: 25%; top: -18%;
+    background: radial-gradient(ellipse, rgba(202, 164, 78, .19), transparent 68%);
+  }
+  .auth-page::after {
+    width: 58%; height: 42%; right: -15%; bottom: -22%;
+    background: radial-gradient(ellipse, rgba(202, 164, 78, .15), transparent 70%);
+  }
+  .auth-side-space { min-height: 1px; }
+  .auth-center {
+    display: grid;
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+    align-items: stretch;
+    width: 100%;
+    min-height: 490px;
+    overflow: hidden;
+    border: 1px solid rgba(226, 190, 103, .75);
+    border-radius: 15px;
+    background: #0b0b0b;
+    box-shadow: 0 18px 65px rgba(0, 0, 0, .72), 0 0 28px rgba(215, 177, 86, .16);
+  }
+  .auth-image {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: 100%;
+    min-height: 680px;
+    padding: 34px;
+    align-self: stretch;
+    overflow: hidden;
+    background: #080706;
+  }
+  .auth-background-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: cover;
+    object-position: center;
+    z-index: 0;
+  }
+  .auth-image::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(0deg, rgba(0,0,0,.76), rgba(0,0,0,.08) 65%);
+    pointer-events: none;
+  }
+
+  .projector-copy {
+    position: relative;
+    z-index: 2;
+    width: min(100%, 440px);
+    margin-top: auto;
+    padding: 30px 26px 28px;
+    background: linear-gradient(0deg, rgba(3, 3, 3, .88), rgba(3, 3, 3, .42) 72%, transparent);
+  }
+  .projector-eyebrow {
+    margin: 0 0 13px;
+    color: #d8b45a;
+    font-family: "Trebuchet MS", Arial, sans-serif;
+    font-size: .70rem;
+    font-weight: 800;
+    letter-spacing: .22em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+  .projector-headline {
+    margin: 0;
+    color: #fff1cf;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.25rem, 4.1vw, 3.45rem);
+    font-weight: 700;
+    letter-spacing: .015em;
+    line-height: .98;
+    text-shadow: 0 3px 18px rgba(0,0,0,.72);
+  }
+  .projector-headline span {
+    display: block;
+    color: #d8b45a;
+    font-style: italic;
+    font-weight: 500;
+  }
+  .projector-description {
+    max-width: 340px;
+    margin: 16px 0 14px;
+    color: #f0e7d6;
+    font-family: "Trebuchet MS", Arial, sans-serif;
+    font-size: .92rem;
+    font-weight: 500;
+    letter-spacing: .015em;
+    line-height: 1.65;
+    text-shadow: 0 2px 10px rgba(0,0,0,.8);
+  }
+  .projector-tagline {
+    margin: 0;
+    padding-top: 11px;
+    border-top: 1px solid rgba(216,180,90,.58);
+    color: #e8c978;
+    font-family: "Trebuchet MS", Arial, sans-serif;
+    font-size: .66rem;
+    font-weight: 800;
+    letter-spacing: .19em;
+    line-height: 1.6;
+    text-transform: uppercase;
+  }
+  @media (max-width: 680px) {
+    .projector-copy { padding: 22px 20px 20px; }
+    .projector-headline { font-size: 2.15rem; }
+    .projector-description { font-size: .84rem; margin: 11px 0; }
+  }
+
+  .auth-brand {
+    color: var(--gold-light);
+    font-size: .82rem;
+    font-weight: 800;
+    letter-spacing: .25em;
+    text-transform: uppercase;
+  }
+  .auth-image h2 {
+    margin: 12px 0 8px;
+    color: #fff;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2rem, 3vw, 3rem);
+    line-height: 1.05;
+  }
+  .auth-image p { max-width: 330px; margin: 0; color: #e4d9c1; font-size: .94rem; }
+
+  .auth-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(28px, 4vw, 54px);
+    background: radial-gradient(ellipse at 50% 0%, rgba(177, 137, 52, .10), transparent 55%), #0b0b0b;
+  }
+  .auth-panel h1 {
+    margin: 0 0 7px;
+    color: #f8e8bd;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2rem;
+    letter-spacing: .01em;
+  }
+  .auth-sub { margin: 0 0 25px; color: #aaa18f; font-size: .9rem; }
+  .auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    margin-bottom: 25px;
+    padding: 5px;
+    border: 1px solid rgba(220, 183, 95, .28);
+    border-radius: 9px;
+    background: #080808;
+  }
+  .auth-tab {
+    display: block;
+    padding: 10px 12px;
+    border-radius: 6px;
+    color: #b9ad95;
+    text-align: center;
+    font-size: .9rem;
+    font-weight: 700;
+    transition: .2s ease;
+  }
+  .auth-tab.active {
+    color: #171107;
+    background: linear-gradient(135deg, #f6df9d, #bd9140);
+    box-shadow: 0 2px 12px rgba(205, 165, 75, .22);
+  }
+  .auth-form-field { margin-bottom: 17px; }
+  .auth-form-field label {
+    display: block;
+    margin-bottom: 7px;
+    color: #e9dfca;
+    font-size: .86rem;
+    font-weight: 650;
+  }
+  .auth-form-field input {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 13px;
+    border: 1px solid #51452d;
+    border-radius: 7px;
+    outline: none;
+    background: #111;
+    color: #fff;
+    font: inherit;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .auth-form-field input::placeholder { color: #777064; }
+  .auth-form-field select {
+    width: 100%; min-height: 46px; padding: 11px 13px;
+    border: 1px solid #51452d; border-radius: 7px; outline: none;
+    background: #111; color: #fff; font: inherit;
+  }
+  .auth-field-hint { margin-top: 5px; color: #aaa18f; font-size: .78rem; }
+  .auth-sns-optin {
+    margin: 2px 0 18px; padding: 12px;
+    border: 1px solid rgba(220,183,95,.3); border-radius: 8px;
+    background: rgba(220,183,95,.06); color: #e9dfca; font-size: .84rem;
+  }
+  .auth-sns-optin label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+  .auth-sns-optin small { display: block; margin-top: 4px; color: #aaa18f; font-weight: 400; }
+  .auth-sns-optin input { accent-color: #d8b45a; }
+  .auth-form-field input:focus {
+    border-color: #e2bd68;
+    box-shadow: 0 0 0 3px rgba(226, 189, 104, .13);
+  }
+  .auth-forgot { margin: -4px 0 18px; text-align: right; font-size: .84rem; }
+  .auth-forgot a, .auth-footer a { color: #e5c477; font-weight: 700; }
+  .auth-forgot a:hover, .auth-footer a:hover { color: #fff0bd; }
+  .auth-submit {
+    width: 100%;
+    min-height: 47px;
+    border: 1px solid #f0d58f;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #f5df9e, #b88a35);
+    color: #171107;
+    font-size: .94rem;
+    font-weight: 800;
+    letter-spacing: .03em;
+    cursor: pointer;
+    box-shadow: 0 5px 18px rgba(184, 138, 53, .2);
+  }
+  .auth-submit:hover { filter: brightness(1.1); }
+  .auth-footer { margin-top: 21px; color: #aaa18f; text-align: center; font-size: .87rem; }
+
+  @media (max-width: 1050px) {
+    .auth-page { grid-template-columns: minmax(0, 1fr); }
+    .auth-side-space { display: none; }
+    .auth-center { width: min(900px, 100%); margin: auto; }
+  }
+  @media (max-width: 680px) {
+    .auth-page { width: calc(100% - 20px); min-height: calc(100vh - 20px); margin: 10px; padding: 10px; border-width: 6px; }
+    .auth-center { grid-template-columns: 1fr; min-height: 0; }
+    .auth-image { height: 230px; min-height: 230px; padding: 25px; }
+    .auth-image h2 { font-size: 2rem; }
+    .auth-panel { padding: 27px 22px 30px; }
+    .auth-panel h1 { font-size: 1.75rem; }
+  }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="auth-page" aria-label="MOVIE HOST registration">
+  <div class="auth-side-space" aria-hidden="true"></div>
+  <div class="auth-center">
+    <section class="auth-image" aria-label="Movie Host animation">
+      <video class="auth-background-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
+        <source src="{{ url_for('static', filename='videos/movie-host-login.mp4') }}" type="video/mp4">
+      </video>
+      <div class="projector-copy">
+        <p class="projector-eyebrow">✦ THE MOVIE HOST EXPERIENCE</p>
+        <h2 class="projector-headline">EVERY FRAME.<span>A NEW WORLD.</span></h2>
+        <p class="projector-description">Discover movies. Choose your seats. Make memories.</p>
+        <p class="projector-tagline">YOUR CINEMA EXPERIENCE STARTS HERE</p>
+      </div>
+</section>
+    <section class="auth-panel">
+      <h1>Create Account</h1>
+      <p class="auth-sub">Join MOVIE HOST to book tickets and manage your M-Tickets.</p>
+      <nav class="auth-tabs" aria-label="Account options">
+        <a class="auth-tab" href="{{ url_for('login') }}">Login</a>
+        <a class="auth-tab active" href="{{ url_for('register') }}" aria-current="page">Sign Up</a>
+      </nav>
+<form method="post" action="{{ url_for('register') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="auth-form-field">
+        <label for="full_name">Full Name</label>
+        <input id="full_name" name="full_name" type="text" required minlength="2" placeholder="Aarav Reddy">
+      </div>
+
+      <div class="auth-form-field">
+        <label for="email">Email Address</label>
+        <input id="email" name="email" type="email" required autocomplete="email" placeholder="aarav.reddy@example.com">
+      </div>
+
+      <div class="auth-form-field">
+        <label for="preferred_locality">Preferred Area</label>
+        <select id="preferred_locality" name="preferred_locality">
+          {% for loc in hyderabad_localities %}
+            <option value="{{ loc }}">{{ loc }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="auth-form-field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password">
+        <div class="auth-field-hint">Minimum 8 characters, including at least one letter and one number.</div>
+      </div>
+
+      <div class="auth-form-field">
+        <label for="confirm_password">Confirm Password</label>
+        <input id="confirm_password" name="confirm_password" type="password" required minlength="8" autocomplete="new-password">
+      </div>
+
+      <div class="auth-sns-optin">
+        <label>
+          <input type="checkbox" name="subscribe_sns" checked style="margin-top:3px;">
+          <span>
+            Subscribe my email to Amazon SNS booking alerts
+            <small>
+              AWS SNS sends a one-time confirmation link to your email. A per-user FilterPolicy
+              is applied so only your booking references are routed to your subscription.
+            </small>
+          </span>
+        </label>
+      </div>
+
+      <button type="submit" class="auth-submit">
+        Create Account
+      </button>
+    </form>
+      <div class="auth-footer">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></div>
+    </section>
+  </div>
+  <div class="auth-side-space" aria-hidden="true"></div>
+</section>
+{% endblock %}
